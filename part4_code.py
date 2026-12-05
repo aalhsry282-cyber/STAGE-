@@ -52,7 +52,8 @@ fun StageMainScreen(dao: StageDao) {
     val yearMonthKey = String.format("%04d-%02d", currentYear, currentMonth)
     val staffList by dao.getAllStaff().collectAsState(initial = emptyList())
     val monthShifts by dao.getShiftsForMonth(yearMonthKey).collectAsState(initial = emptyList())
-    val shiftsMap = remember(monthShifts) { monthShifts.associate { Pair(it.staffId, it.dayOfMonth) to it.shiftCode } }
+        val shiftsMap = remember(monthShifts, staffList, yearMonthKey) { buildMap { if (yearMonthKey == "2026-12") staffList.forEachIndexed { idx, s -> if (idx < InitialDataSeeder.initialList.size) InitialDataSeeder.initialList[idx].decDays.forEach { d -> put(Pair(s.id, d), InitialDataSeeder.initialList[idx].code) } }; monthShifts.forEach { put(Pair(it.staffId, it.dayOfMonth), it.shiftCode) } } }
+
     var searchQuery by remember { mutableStateOf("") }
     var editingStaff by remember { mutableStateOf<StaffEntity?>(null) }
     var showAddStaffDialog by remember { mutableStateOf(false) }
