@@ -93,6 +93,7 @@ c3 = '''
                     Box(modifier = Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF0F766E)), contentAlignment = Alignment.Center) { Text("STAG", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp) }
                     Spacer(Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) { Text("STAG Osama", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color(0xFF0F172A)); Text("قسم الإسعاف • مشفى تلكلخ الوطني", fontSize = 11.sp, color = Color(0xFF64748B)) }
+                    
                     IconButton(onClick = { showAddStaffDialog = true }) { Icon(Icons.Default.PersonAdd, null, tint = Color(0xFF0F766E)) }
                     IconButton(onClick = { ExportUtils.shareImageToWhatsApp(context, ExportUtils.generateScheduleBitmap("${arabicMonths[currentMonth]} $currentYear", daysInMonth, staffList, shiftsMap)) }) { Icon(Icons.Default.Share, null, tint = Color(0xFF0F766E)) }
                     IconButton(onClick = { ExportUtils.exportAndSharePdf(context, ExportUtils.generateScheduleBitmap("${arabicMonths[currentMonth]} $currentYear", daysInMonth, staffList, shiftsMap), "${arabicMonths[currentMonth]}_$currentYear") }) { Icon(Icons.Default.PictureAsPdf, null, tint = Color(0xFF0F766E)) }
