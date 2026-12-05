@@ -100,9 +100,9 @@ w("app/src/main/AndroidManifest.xml", f"""
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="{NS}">
     <application
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:icon="@drawable/ic_stage_logo"
-        android:label="STAGE"
+        android:label="STAG Osama "
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <activity
