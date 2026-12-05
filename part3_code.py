@@ -5,132 +5,124 @@ def w_txt(p, c):
     with open(p, "w", encoding="utf-8") as f:
         f.write(c.strip() + "\n")
 
-w_txt("app/src/main/java/com/talkalakh/stage/MainActivity.kt", """
+w_txt("app/src/main/java/com/talkalakh/stage/ExportUtils.kt", """
 package com.talkalakh.stage
 
-import android.os.Bundle
-import android.widget.Toast
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.*
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
-import java.util.Calendar
+import android.content.Context
+import android.content.Intent
+import android.graphics.*
+import android.graphics.pdf.PdfDocument
+import android.print.*
+import android.os.CancellationSignal
+import android.os.ParcelFileDescriptor
+import androidx.core.content.FileProvider
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileOutputStream
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val db = StageDatabase.getDatabase(this)
-        setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                MaterialTheme(colorScheme = lightColorScheme(primary = Color(0xFF0D7377), background = Color(0xFFF4F7F8), surface = Color.White)) {
-                    StageMainScreen(db.dao())
+object ExportUtils {
+    fun generateScheduleBitmap(monthTitle: String, daysInMonth: Int, staffList: List<StaffEntity>, shiftsMap: Map<Pair<Int, Int>, String>): Bitmap {
+        val nameColW = 360; val countColW = 90; val dayColW = 55; val headerH = 90; val rowH = 48
+        val width = nameColW + countColW + (daysInMonth * dayColW) + 40
+        val height = headerH + (staffList.size * rowH) + 60
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.drawColor(Color.WHITE)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val borderPaint = Paint().apply { color = Color.parseColor("#B0BEC5"); style = Paint.Style.STROKE; strokeWidth = 2f }
+        paint.color = Color.parseColor("#0D7377")
+        canvas.drawRect(0f, 0f, width.toFloat(), 50f, paint)
+        paint.color = Color.WHITE; paint.textSize = 24f; paint.textAlign = Paint.Align.CENTER
+        canvas.drawText("STAGE | قسم الإسعاف - مشفى تلكلخ الوطني ($monthTitle)", width / 2f, 34f, paint)
+        val startX = width - 20f
+        paint.color = Color.parseColor("#E0F2F1")
+        canvas.drawRect(20f, 50f, startX, headerH.toFloat(), paint)
+        paint.color = Color.parseColor("#004D40"); paint.textSize = 18f; paint.textAlign = Paint.Align.RIGHT
+        canvas.drawText("اسم العنصر والتصنيف", startX - 15f, 76f, paint)
+        paint.textAlign = Paint.Align.CENTER
+        canvas.drawText("العدد", startX - nameColW - (countColW / 2f), 76f, paint)
+        for (d in 1..daysInMonth) {
+            val cellRight = startX - nameColW - countColW - ((d - 1) * dayColW)
+            canvas.drawRect(cellRight - dayColW, 50f, cellRight, headerH.toFloat(), borderPaint)
+            canvas.drawText(d.toString(), cellRight - (dayColW / 2f), 76f, paint)
+        }
+        staffList.forEachIndexed { idx, staff ->
+            val top = headerH + (idx * rowH).toFloat(); val bottom = top + rowH
+            paint.color = if (staff.category == "ثابت") Color.parseColor("#E3F2FD") else if (idx % 2 == 0) Color.WHITE else Color.parseColor("#F5F7F8")
+            canvas.drawRect(20f, top, startX, bottom, paint)
+            canvas.drawRect(startX - nameColW, top, startX, bottom, borderPaint)
+            paint.color = Color.BLACK; paint.textSize = 16f; paint.textAlign = Paint.Align.RIGHT
+            canvas.drawText("${idx + 1}. ${staff.name} [${staff.category}]", startX - 10f, top + 30f, paint)
+            var total24 = 0
+            for (d in 1..daysInMonth) {
+                val code = shiftsMap[Pair(staff.id, d)] ?: ""
+                if (code == "24" || code == "ص") total24++
+                val cellRight = startX - nameColW - countColW - ((d - 1) * dayColW)
+                canvas.drawRect(cellRight - dayColW, top, cellRight, bottom, borderPaint)
+                if (code.isNotEmpty()) {
+                    paint.color = when (code) { "24" -> Color.parseColor("#0D7377"); "ص" -> Color.parseColor("#1565C0"); "إجازة" -> Color.parseColor("#C62828"); else -> Color.parseColor("#EF6C00") }
+                    paint.textAlign = Paint.Align.CENTER
+                    canvas.drawText(code, cellRight - (dayColW / 2f), top + 30f, paint)
                 }
             }
+            canvas.drawRect(startX - nameColW - countColW, top, startX - nameColW, bottom, borderPaint)
+            paint.color = if (total24 == 7) Color.parseColor("#2E7D32") else Color.parseColor("#D84315")
+            paint.textAlign = Paint.Align.CENTER
+            canvas.drawText(total24.toString(), startX - nameColW - (countColW / 2f), top + 30f, paint)
         }
+        return bitmap
+    }
+
+    fun shareImageToWhatsApp(context: Context, bitmap: Bitmap) {
+        val file = File(context.cacheDir, "STAGE_Schedule.png")
+        FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply { type = "image/png"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); setPackage("com.whatsapp") }
+        try { context.startActivity(intent) } catch (e: Exception) { intent.setPackage(null); context.startActivity(Intent.createChooser(intent, "مشاركة صورة الجدول")) }
+    }
+
+    fun exportAndSharePdf(context: Context, bitmap: Bitmap, monthTitle: String) {
+        val pdfDoc = PdfDocument()
+        val page = pdfDoc.startPage(PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create())
+        page.canvas.drawBitmap(bitmap, 0f, 0f, null)
+        pdfDoc.finishPage(page)
+        val file = File(context.cacheDir, "STAGE_$monthTitle.pdf")
+        FileOutputStream(file).use { pdfDoc.writeTo(it) }
+        pdfDoc.close()
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply { type = "application/pdf"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        context.startActivity(Intent.createChooser(intent, "تصدير ملف PDF"))
+    }
+
+    fun printSchedule(context: Context, bitmap: Bitmap) {
+        val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
+        printManager.print("STAGE_Print", object : PrintDocumentAdapter() {
+            override fun onLayout(o: PrintAttributes?, n: PrintAttributes, c: CancellationSignal?, cb: LayoutResultCallback, e: android.os.Bundle?) {
+                cb.onLayoutFinished(PrintDocumentInfo.Builder("STAGE.pdf").setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT).build(), true)
+            }
+            override fun onWrite(p: Array<out PageRange>?, dest: ParcelFileDescriptor, c: CancellationSignal?, cb: WriteResultCallback) {
+                val pdf = PdfDocument(); val page = pdf.startPage(PdfDocument.PageInfo.Builder(bitmap.width, bitmap.height, 1).create())
+                page.canvas.drawBitmap(bitmap, 0f, 0f, null); pdf.finishPage(page)
+                FileOutputStream(dest.fileDescriptor).use { pdf.writeTo(it) }; pdf.close(); cb.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+            }
+        }, null)
+    }
+
+    suspend fun createBackupJson(dao: StageDao): String {
+        val root = JSONObject(); val staffArr = JSONArray(); val shiftArr = JSONArray()
+        dao.getAllStaffSync().forEach { s -> staffArr.put(JSONObject().apply { put("id", s.id); put("name", s.name); put("category", s.category); put("fixedDayNote", s.fixedDayNote); put("sortOrder", s.sortOrder) }) }
+        dao.getAllShiftsSync().forEach { sh -> shiftArr.put(JSONObject().apply { put("staffId", sh.staffId); put("yearMonth", sh.yearMonth); put("dayOfMonth", sh.dayOfMonth); put("shiftCode", sh.shiftCode) }) }
+        return root.put("staff", staffArr).put("shifts", shiftArr).toString(2)
+    }
+
+    suspend fun restoreBackupJson(dao: StageDao, jsonStr: String) {
+        val root = JSONObject(jsonStr); val staffArr = root.getJSONArray("staff"); val shiftArr = root.getJSONArray("shifts")
+        dao.clearStaff(); dao.clearShifts()
+        for (i in 0 until staffArr.length()) { val o = staffArr.getJSONObject(i); dao.insertStaff(StaffEntity(o.getInt("id"), o.getString("name"), o.getString("category"), o.optString("fixedDayNote"), o.getInt("sortOrder"))) }
+        for (i in 0 until shiftArr.length()) { val o = shiftArr.getJSONObject(i); dao.upsertShift(ShiftEntity(o.getInt("staffId"), o.getString("yearMonth"), o.getInt("dayOfMonth"), o.getString("shiftCode"))) }
     }
 }
+""")
 
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun StageMainScreen(dao: StageDao) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    LaunchedEffect(Unit) { InitialDataSeeder.seedIfEmpty(dao) }
-    var currentYear by remember { mutableIntStateOf(2026) }
-    var currentMonth by remember { mutableIntStateOf(12) }
-    val yearMonthKey = String.format("%04d-%02d", currentYear, currentMonth)
-    val staffList by dao.getAllStaff().collectAsState(initial = emptyList())
-    val monthShifts by dao.getShiftsForMonth(yearMonthKey).collectAsState(initial = emptyList())
-    val shiftsMap = remember(monthShifts) { monthShifts.associate { Pair(it.staffId, it.dayOfMonth) to it.shiftCode } }
-    var searchQuery by remember { mutableStateOf("") }
-    var cellWidthDp by remember { mutableIntStateOf(46) }
-    var editingStaff by remember { mutableStateOf<StaffEntity?>(null) }
-    var showAddStaffDialog by remember { mutableStateOf(false) }
-    var editingCell by remember { mutableStateOf<Pair<StaffEntity, Int>?>(null) }
-
-    val exportBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        uri?.let { scope.launch { val json = ExportUtils.createBackupJson(dao); context.contentResolver.openOutputStream(it)?.use { out -> out.write(json.toByteArray()) }; Toast.makeText(context, "تم حفظ النسخة الاحتياطية", Toast.LENGTH_SHORT).show() } }
-    }
-    val importBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        uri?.let { scope.launch { val json = context.contentResolver.openInputStream(it)?.bufferedReader()?.use { r -> r.readText() } ?: ""; if (json.isNotEmpty()) { ExportUtils.restoreBackupJson(dao, json); Toast.makeText(context, "تمت الاستعادة بنجاح", Toast.LENGTH_SHORT).show() } } }
-    }
-    val arabicMonths = listOf("", "كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول")
-    val daysInMonth = remember(currentYear, currentMonth) { Calendar.getInstance().apply { set(currentYear, currentMonth - 1, 1) }.getActualMaximum(Calendar.DAY_OF_MONTH) }
-    val filteredStaff = remember(staffList, searchQuery) { if (searchQuery.isBlank()) staffList else staffList.filter { it.name.contains(searchQuery, ignoreCase = true) || it.fixedDayNote.contains(searchQuery) } }
-    val horizontalScrollState = rememberScrollState()
-
-    Scaffold(
-        topBar = {
-            Column(modifier = Modifier.background(Color(0xFF0D7377)).padding(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Box(modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.LocalHospital, contentDescription = null, tint = Color(0xFF0D7377), modifier = Modifier.size(26.dp))
-                    }
-                    Spacer(Modifier.width(10.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text("STAGE", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        Text("قسم الإسعاف – مشفى تلكلخ الوطني", color = Color(0xFFE0F2F1), fontSize = 12.sp)
-                    }
-                    IconButton(onClick = { showAddStaffDialog = true }) { Icon(Icons.Default.PersonAdd, contentDescription = null, tint = Color.White) }
-                    IconButton(onClick = { ExportUtils.shareImageToWhatsApp(context, ExportUtils.generateScheduleBitmap("${arabicMonths[currentMonth]} $currentYear", daysInMonth, staffList, shiftsMap)) }) { Icon(Icons.Default.Share, contentDescription = null, tint = Color.White) }
-                    IconButton(onClick = { ExportUtils.exportAndSharePdf(context, ExportUtils.generateScheduleBitmap("${arabicMonths[currentMonth]} $currentYear", daysInMonth, staffList, shiftsMap), "${arabicMonths[currentMonth]}_$currentYear") }) { Icon(Icons.Default.PictureAsPdf, contentDescription = null, tint = Color.White) }
-                    IconButton(onClick = { ExportUtils.printSchedule(context, ExportUtils.generateScheduleBitmap("${arabicMonths[currentMonth]} $currentYear", daysInMonth, staffList, shiftsMap)) }) { Icon(Icons.Default.Print, contentDescription = null, tint = Color.White) }
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    IconButton(onClick = { if (currentMonth == 1) { currentMonth = 12; currentYear-- } else currentMonth-- }) { Icon(Icons.Default.ChevronRight, contentDescription = null, tint = Color.White) }
-                    Text("${arabicMonths[currentMonth]} $currentYear", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.padding(horizontal = 6.dp))
-                    IconButton(onClick = { if (currentMonth == 12) { currentMonth = 1; currentYear++ } else currentMonth++ }) { Icon(Icons.Default.ChevronLeft, contentDescription = null, tint = Color.White) }
-                    Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { if (cellWidthDp > 36) cellWidthDp -= 6 }) { Icon(Icons.Default.ZoomOut, contentDescription = null, tint = Color.White) }
-                    IconButton(onClick = { if (cellWidthDp < 75) cellWidthDp += 6 }) { Icon(Icons.Default.ZoomIn, contentDescription = null, tint = Color.White) }
-                    IconButton(onClick = { exportBackupLauncher.launch("STAGE_Backup_$yearMonthKey.json") }) { Icon(Icons.Default.Save, contentDescription = null, tint = Color(0xFFFFD54F)) }
-                    IconButton(onClick = { importBackupLauncher.launch(arrayOf("application/json")) }) { Icon(Icons.Default.Restore, contentDescription = null, tint = Color(0xFFFFD54F)) }
-                }
-                OutlinedTextField(
-                    value = searchQuery, onValueChange = { searchQuery = it },
-                    placeholder = { Text("ابحث عن اسم الممرض...", fontSize = 13.sp) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = { if (searchQuery.isNotEmpty()) IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Close, contentDescription = null) } },
-                    singleLine = true, colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
-                    shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().height(50.dp)
-                )
-            }
-        }
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            Row(modifier = Modifier.background(Color(0xFFE0F2F1)).border(0.5.dp, Color.LightGray)) {
-                Box(modifier = Modifier.width(185.dp).height(52.dp).padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) {
-                    Text("الاسم والتصنيف", fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF004D40))
-                }
-                Box(modifier = Modifier.width(42.dp).height(52.dp).border(0.5.dp, Color.LightGray), contentAlignment = Alignment.Center) {
-                    Text("العدد", fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color(0xFF004D40))
-                }
-                Row(modifier = Modifier.horizontalScroll(horizontalScrollState)) {
-                    val arabicDays = listOf("", "أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت")
-                    for (day in 1..daysInMonth) {
-                        val cal = Calendar.getInstance().apply { set(currentYear, currentMonth - 1, day) }
-                        val dayName = arabicDays[cal.get(Calendar.DAY_OF_WEEK)]
+import part4_code
