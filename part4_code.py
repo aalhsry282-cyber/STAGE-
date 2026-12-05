@@ -5,7 +5,7 @@ def w_txt(p, c):
     with open(p, "w", encoding="utf-8") as f:
         f.write(c.strip() + "\n")
 
-w_txt("app/src/main/java/com/talkalakh/stage/MainActivity.kt", """
+w_txt("app/src/main/java/com/talkalakh/stage/MainActivity.kt", '''
 package com.talkalakh.stage
 
 import android.os.Bundle
