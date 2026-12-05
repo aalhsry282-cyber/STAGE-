@@ -142,3 +142,5 @@ c3 = '''
         }
     }
     editingCell?.let { (staff, day) -> AlertDialog(onDismissRequest = { editingCell = null }, title = { Text("${staff.name} - يوم $day") }, text = { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { listOf("24" to "مناوبة 24 ساعة", "ص" to "دوام صباحي", "إجازة" to "إجازة / غياب", "بديل" to "تبديل مناوبة", "" to "حذف المناوبة").forEach { (c, lbl) -> Button(onClick = { scope.launch { if (c.isEmpty()) dao.deleteShift(staff.id, yearMonthKey, day) else dao.upsertShift(ShiftEntity(staff.id, yearMonthKey, day, c)); editingCell = null } }, modifier = Modifier.fillMaxWidth()) { Text(lbl) } } } }, confirmButton = { TextButton(onClick = { editingCell = null }) { Text("إغلاق") } }) }
+'''
+w_txt("app/src/main/java/com/talkalakh/stage/MainActivity.kt", c1 + c2 + c3)
