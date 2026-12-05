@@ -46,11 +46,11 @@ plugins {
 }
 
 android {
-    namespace 'com.talkalakh.stage.v2'
+    namespace 'com.talkalakh.stage'
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.talkalakh.stage"
+        applicationId "com.talkalakh.stage.v2"
         minSdk 24
         targetSdk 34
         versionCode 1
