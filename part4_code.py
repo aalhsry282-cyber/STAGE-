@@ -72,7 +72,7 @@ fun StageMainScreen(dao: StageDao) {
     var currentYear by remember { mutableIntStateOf(2026) }
     var currentMonth by remember { mutableIntStateOf(12) }
     var selectedDay by remember { mutableIntStateOf(5) }
-    var selectedTab by remember { mutableIntStateOf(0) } // 0: اليومي، 1: الشهري، 2: الطاقم
+    var selectedTab by remember { mutableIntStateOf(0) }
 
     val yearMonthKey = String.format("%04d-%02d", currentYear, currentMonth)
     val staffList by dao.getAllStaff().collectAsState(initial = emptyList())
