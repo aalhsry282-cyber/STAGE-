@@ -94,7 +94,7 @@ dependencies {
 }
 """)
 
-NS = "http" + "://https://android.com"
+NS = "http://" + "schemas.android" + ".com/apk/res/android"
 
 w("app/src/main/AndroidManifest.xml", f"""
 <?xml version="1.0" encoding="utf-8"?>
