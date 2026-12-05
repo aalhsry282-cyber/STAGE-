@@ -105,8 +105,9 @@ object InitialDataSeeder {{
     suspend fun seedIfEmpty(dao: StageDao) {{
         if (dao.getAllStaffSync().isEmpty()) {{
             initialList.forEachIndexed {{ idx, item ->
-                val id = dao.insertStaff(StaffEntity(name = item.name, category = item.cat, fixedDayNote = item.note, sortOrder = idx + 1)).toInt()
-                item.decDays.forEach {{ day -> dao.upsertShift(ShiftEntity(id, "2026-12", day, item.code)) }}
+                val fixedId = idx + 1
+                dao.insertStaff(StaffEntity(id = fixedId, name = item.name, category = item.cat, fixedDayNote = item.note, sortOrder = fixedId))
+                item.decDays.forEach {{ day -> dao.upsertShift(ShiftEntity(fixedId, "2026-12", day, item.code)) }}
             }}
         }}
     }}
@@ -114,3 +115,6 @@ object InitialDataSeeder {{
 """)
 
 import part3_code
+
+    
+
