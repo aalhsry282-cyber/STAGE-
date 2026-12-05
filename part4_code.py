@@ -1,13 +1,9 @@
 import os
-
 def w_txt(p, c):
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
-        f.write(c.strip() + "\n")
+    with open(p, "w", encoding="utf-8") as f: f.write(c.strip() + "\n")
 
-w_txt("app/src/main/java/com/talkalakh/stage/MainActivity.kt", """
-package com.talkalakh.stage
-
+c1 = '''package com.talkalakh.stage
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -17,21 +13,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.*
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.*
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.*
 import androidx.compose.ui.unit.*
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -75,21 +67,19 @@ fun StageMainScreen(dao: StageDao) {
     val importBackupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { scope.launch { val json = context.contentResolver.openInputStream(it)?.bufferedReader()?.use { r -> r.readText() } ?: ""; if (json.isNotEmpty()) { ExportUtils.restoreBackupJson(dao, json); Toast.makeText(context, "تمت الاستعادة", Toast.LENGTH_SHORT).show() } } }
     }
-
     val arabicMonths = listOf("", "كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول")
     val arabicDays = listOf("", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
     val daysInMonth = remember(currentYear, currentMonth) { Calendar.getInstance().apply { set(currentYear, currentMonth - 1, 1) }.getActualMaximum(Calendar.DAY_OF_MONTH) }
     if (selectedDay > daysInMonth) selectedDay = daysInMonth
     fun getDayName(d: Int) = arabicDays[Calendar.getInstance().apply { set(currentYear, currentMonth - 1, d) }.get(Calendar.DAY_OF_WEEK)]
     val filteredStaff = remember(staffList, searchQuery) { if (searchQuery.isBlank()) staffList else staffList.filter { it.name.contains(searchQuery, true) || it.fixedDayNote.contains(searchQuery) } }
-
+'''
+c2 = '''
     Scaffold(
         topBar = {
             Column(modifier = Modifier.background(Color(0xFF0D7377)).padding(10.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Default.LocalHospital, null, tint = Color(0xFF0D7377))
-                    }
+                    Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { Icon(Icons.Default.LocalHospital, null, tint = Color(0xFF0D7377)) }
                     Spacer(Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("STAG", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
@@ -136,3 +126,58 @@ fun StageMainScreen(dao: StageDao) {
                                         }
                                         IconButton(onClick = { if (selectedDay < daysInMonth) selectedDay++ }) { Icon(Icons.Default.ArrowBackIosNew, null, tint = Color(0xFF0D7377)) }
                                     }
+                                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        items(daysInMonth) { i ->
+                                            val d = i + 1
+                                            Box(modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(if (d == selectedDay) Color(0xFF0D7377) else Color(0xFFE0F2F1)).clickable { selectedDay = d }.padding(10.dp, 6.dp)) {
+                                                Text("$d", fontWeight = FontWeight.Bold, color = if (d == selectedDay) Color.White else Color(0xFF0D7377))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        item { Text("☀️ الدوام الصباحي (${morning.size})", fontWeight = FontWeight.Bold, color = Color(0xFF1565C0)) }
+                        items(morning) { s -> DayCard(s, "ص", Color(0xFF1565C0)) { editingCell = Pair(s, selectedDay) } }
+                        item { Text("🌙 مناوبة 24 ساعة (${shift24.size})", fontWeight = FontWeight.Bold, color = Color(0xFF0D7377)) }
+                        items(shift24) { s ->
+                            val isCare = s.name.contains("عناية")
+                            DayCard(s, if (isCare) "24 عناية" else "24 ساعة", if (isCare) Color(0xFF6A1B9A) else Color(0xFF0D7377)) { editingCell = Pair(s, selectedDay) }
+                        }
+                        if (others.isNotEmpty()) {
+                            item { Text("⚠️ إجازات وتبديلات (${others.size})", fontWeight = FontWeight.Bold, color = Color(0xFFC62828)) }
+                            items(others) { s -> DayCard(s, shiftsMap[Pair(s.id, selectedDay)] ?: "", Color(0xFFC62828)) { editingCell = Pair(s, selectedDay) } }
+                        }
+                    }
+                }
+                1 -> {
+                    val hScroll = rememberScrollState()
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        Row(modifier = Modifier.background(Color(0xFFE0F2F1)).padding(8.dp)) {
+                            Text("الاسم", modifier = Modifier.width(160.dp), fontWeight = FontWeight.Bold)
+                            Text("العدد", modifier = Modifier.width(40.dp), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                            Row(modifier = Modifier.horizontalScroll(hScroll)) { for (d in 1..daysInMonth) Text("$d", modifier = Modifier.width(42.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold) }
+                        }
+                        LazyColumn {
+                            itemsIndexed(filteredStaff) { idx, s ->
+                                val cnt = (1..daysInMonth).count { d -> val c = shiftsMap[Pair(s.id, d)]; c == "24" || c == "ص" }
+                                Row(modifier = Modifier.fillMaxWidth().background(Color.White).border(0.5.dp, Color.LightGray), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("${idx + 1}. ${s.name}", modifier = Modifier.width(160.dp).padding(6.dp), maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 13.sp)
+                                    Text("$cnt", modifier = Modifier.width(40.dp), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = if (cnt == 7) Color(0xFF2E7D32) else Color.Red)
+                                    Row(modifier = Modifier.horizontalScroll(hScroll)) {
+                                        for (d in 1..daysInMonth) {
+                                            val code = shiftsMap[Pair(s.id, d)] ?: ""
+                                            Box(modifier = Modifier.width(42.dp).height(40.dp).border(0.5.dp, Color(0xFFEEEEEE)).clickable { editingCell = Pair(s, d) }, contentAlignment = Alignment.Center) {
+                                                Text(code, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0D7377))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                2 -> {
+                    Column(modifier = Modifier.fillMaxSize().padding(12.dp)) {
+                        OutlinedTextField(value = searchQuery, onValueChange = { searchQuery = it }, placeholder = { Text("بحث بالاسم...") }, modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp))
+                        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
