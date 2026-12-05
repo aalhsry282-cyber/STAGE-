@@ -1,212 +1,134 @@
-import os
+import os, base64
 
-def w_txt(p, c):
+def w(p, b64):
     os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, "w", encoding="utf-8") as f:
-        f.write(c.strip() + "\n")
+    with open(p, "wb") as f:
+        f.write(base64.b64decode(b64))
 
-STAFF_RAW = """
-اسامة عبد العزيز الحصري|ثابت|صباحي جمعة-سبت|ص|1,2,3,6,7,8,9,10,13,14,15,16,17,20,21,22,23,24,27,28,29,30,31
-إليال سائر العلي|ثابت|صباحي أحد-اثنين|ص|1,2,3,4,5,8,9,10,11,12,15,16,17,18,19,22,23,24,25,26,29,30,31
-اية عقل حسن / عناية|فرق|الأحد + الأربعاء 9+16+23|24|6,13,20,27,9,16,23
-اسيل زهير راشد|فرق|الأحد + الأربعاء 16+23+30|24|6,13,20,27,16,23,30
-ميرا رامز سليم|فرق|الأحد + الأربعاء 16+23+30|24|6,13,20,27,16,23,30
-يمامة محمود شريتح|فرق|الأحد + الجمعة 11+18+25|24|6,13,20,27,11,18,25
-حسن سعيد راشد|فرق|الأحد + الأربعاء 16+23+30|24|6,13,20,27,16,23,30
-احمد رامز سليم|فرق|الأحد + الأربعاء 16+23+30|24|6,13,20,27,16,23,30
-محمد لامع صقر|فرق|الأحد + الأربعاء 16+23+30|24|6,13,20,27,16,23,30
-مايا جوهر شحادة|فرق|الاثنين + السبت 12+19+26|24|7,14,21,28,12,19,26
-يارا موسى بلال / عناية|فرق|الاثنين + الخميس 3+17+31|24|7,14,21,28,3,17,31
-ريم موسى حسين|فرق|الاثنين + الخميس 3+17+31|24|7,14,21,28,3,17,31
-مايا توفيق قبوي|فرق|الاثنين + الخميس 17+24+31|24|7,14,21,28,17,24,31
-نغم رياض درويش|فرق|الاثنين + الخميس 3+17+31|24|7,14,21,28,3,17,31
-محمد يوسف بدر|فرق|الاثنين + الجمعة 11+18+25|24|7,14,21,28,11,18,25
-راغب جوزيف عبود|فرق|الاثنين + الخميس 3+10+17|24|7,14,21,28,3,10,17
-احمد يوسف سالم|فرق|الاثنين + الخميس 10+17+24|24|7,14,21,28,10,17,24
-مديحة صالح اليوسف / عناية|فرق|الثلاثاء + السبت 12+19+26|24|1,8,22,29,12,19,26
-رهام محمود حنجور|فرق|الثلاثاء + الأحد 20+27|24|1,8,15,22,29,20,27
-علا محمود عباس|فرق|الثلاثاء + الأحد 6+13|24|1,8,15,22,29,6,13
-ديمة علي الزغبي|فرق|الثلاثاء + الأحد 20+27|24|1,8,15,22,29,20,27
-بسام عبدو موسى|فرق|الثلاثاء + السبت 12+19|24|1,8,15,22,29,12,19
-دانيال محمد يزبك|فرق|الثلاثاء + السبت 5+19|24|1,8,15,22,29,5,19
-اياد احمد بدور|فرق|الثلاثاء + الجمعة 4+18|24|1,8,15,22,29,4,18
-هبة محمد رابعة / عناية|فرق|الأربعاء + السبت 12+26|24|2,9,16,23,30,12,26
-هاني احمد العلي|فرق|الأربعاء + الأحد 6+20|24|2,9,16,23,30,6,20
-علي محمد خالوصي|فرق|الأربعاء + الأحد 13+27|24|2,9,16,23,30,13,27
-زينب صدوح يوسف|فرق|الخميس + السبت 5+19|24|3,10,17,24,31,5,19
-هنادي سليمان سليمان|فرق|الخميس + الاثنين 7+21|24|3,10,17,24,31,7,21
-رغد خضر غانم / عناية|فرق|الخميس + الأحد 6+27|24|3,10,17,24,31,6,27
-اسراء يوسف ماضي|فرق|الخميس + الاثنين 14+28|24|3,10,17,24,31,14,28
-مرام احمد فرحة|فرق|الخميس + الاثنين 14+21|24|3,10,17,24,31,14,21
-علي محمد المحمد|فرق|الخميس + الاثنين 7+21|24|3,10,17,24,31,7,21
-احمد بهجت سليم|فرق|الخميس + الاثنين 14+28|24|3,10,17,24,31,14,28
-ابراهيم محمد خضر|فرق|الخميس + الأحد 13+20+27|24|3,10,17,24,31,13,20,27
-هبة الله اسماعيل شحادة / عناية|فرق|الجمعة + الاثنين 7+21+28|24|4,11,18,25,7,21,28
-منى محمد عبدالله|فرق|الجمعة + الأربعاء 2+9+16|24|4,11,18,25,2,9,16
-مايا طالب سلامة|فرق|الجمعة + الأربعاء 2+9+23|24|4,11,18,25,2,9,23
-سها حسين صالح|فرق|الجمعة + الأربعاء 16+23+30|24|4,11,18,25,16,23,30
-مرام مسلم السليم|فرق|الجمعة + الأربعاء 2+9+16|24|4,11,18,25,2,9,16
-جعفر علي حبيب|فرق|الجمعة + الثلاثاء 1+15+22|24|4,11,18,25,1,15,22
-يوسف عفيف زغور|فرق|الجمعة + الاثنين 14+21+28|24|4,11,18,25,14,21,28
-علي احمد سليمان|فرق|الجمعة + الأربعاء 2+9+23|24|4,11,18,25,2,9,23
-ندى عبد الكريم خليل / عناية|فرق|السبت + الخميس 3+17+24|24|5,12,19,26,3,17,24
-لبنى احمد شحادة|فرق|السبت + الثلاثاء 1+15+22|24|5,12,19,26,1,15,22
-وفاء غازي عباس|فرق|السبت + الثلاثاء 1+15+29|24|5,12,19,26,1,15,29
-زينب محمد عباس|فرق|السبت + الثلاثاء 8+22+29|24|5,12,19,26,8,22,29
-وسام سفير سليمان|فرق|السبت + الثلاثاء 1+15+29|24|5,12,19,26,1,15,29
-وسام سمير السيد|فرق|السبت + الأربعاء 2+9+16|24|5,12,19,26,2,9,16
-سليمان محمد درباس|فرق|السبت + الثلاثاء 8+22+29|24|5,12,19,26,8,22,29
-"""
-
-kotlin_entries = []
-for line in STAFF_RAW.strip().splitlines():
-    parts = line.split("|")
-    if len(parts) == 5:
-        n, cat, note, code, days = parts
-        kotlin_entries.append(f'        SeedStaff("{n}", "{cat}", "{note}", listOf({days}), "{code}")')
-
-seed_list_str = ",\n".join(kotlin_entries)
-
-w_txt("app/src/main/java/com/talkalakh/stage/Database.kt", f"""
-package com.talkalakh.stage
-
-import android.content.Context
-import androidx.room.*
-import kotlinx.coroutines.flow.Flow
-
-@Entity(tableName = "staff")
-data class StaffEntity(
-    @PrimaryKey(autoGenerate = true) val id: Int = 0,
-    val name: String,
-    val category: String,
-    val fixedDayNote: String = "",
-    val sortOrder: Int
-)
-
-@Entity(tableName = "shifts", primaryKeys = ["staffId", "yearMonth", "dayOfMonth"])
-data class ShiftEntity(
-    val staffId: Int,
-    val yearMonth: String,
-    val dayOfMonth: Int,
-    val shiftCode: String
-)
-
-@Dao
-interface StageDao {{
-    @Query("SELECT * FROM staff ORDER BY sortOrder ASC")
-    fun getAllStaff(): Flow<List<StaffEntity>>
-
-    @Query("SELECT * FROM staff ORDER BY sortOrder ASC")
-    suspend fun getAllStaffSync(): List<StaffEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertStaff(staff: StaffEntity): Long
-
-    @Update
-    suspend fun updateStaff(staff: StaffEntity)
-
-    @Delete
-    suspend fun deleteStaff(staff: StaffEntity)
-
-    @Query("SELECT * FROM shifts WHERE yearMonth = :ym")
-    fun getShiftsForMonth(ym: String): Flow<List<ShiftEntity>>
-
-    @Query("SELECT * FROM shifts")
-    suspend fun getAllShiftsSync(): List<ShiftEntity>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertShift(shift: ShiftEntity)
-
-    @Query("DELETE FROM shifts WHERE staffId = :staffId AND yearMonth = :ym AND dayOfMonth = :day")
-    suspend fun deleteShift(staffId: Int, ym: String, day: Int)
-
-    @Query("DELETE FROM staff")
-    suspend fun clearStaff()
-
-    @Query("DELETE FROM shifts")
-    suspend fun clearShifts()
-}}
-
-@Database(entities = [StaffEntity::class, ShiftEntity::class], version = 1, exportSchema = false)
-abstract class StageDatabase : RoomDatabase() {{
-    abstract fun dao(): StageDao
-    companion object {{
-        @Volatile private var INSTANCE: StageDatabase? = null
-        fun getDatabase(context: Context): StageDatabase {{
-            return INSTANCE ?: synchronized(this) {{
-                val instance = Room.databaseBuilder(context.applicationContext, StageDatabase::class.java, "stage_emergency_permanent.db").build()
-                INSTANCE = instance
-                instance
-            }}
-        }}
-    }}
-}}
-
-object InitialDataSeeder {{
-    data class SeedStaff(val name: String, val cat: String, val note: String, val decDays: List<Int>, val code: String = "24")
-    val initialList = listOf(
-{seed_list_str}
-    )
-    suspend fun seedIfEmpty(dao: StageDao) {{
-        if (dao.getAllStaffSync().isEmpty()) {{
-            initialList.forEachIndexed {{ index, item ->
-                val id = dao.insertStaff(StaffEntity(name = item.name, category = item.cat, fixedDayNote = item.note, sortOrder = index + 1)).toInt()
-                item.decDays.forEach {{ day -> dao.upsertShift(ShiftEntity(id, "2026-12", day, item.code)) }}
-            }}
-        }}
-    }}
-}}
-""")
-
-w_txt("app/src/main/java/com/talkalakh/stage/ExportUtils.kt", """
-package com.talkalakh.stage
-
-import android.content.Context
-import android.content.Intent
-import android.graphics.*
-import android.graphics.pdf.PdfDocument
-import android.print.*
-import android.os.CancellationSignal
-import android.os.ParcelFileDescriptor
-import androidx.core.content.FileProvider
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.File
-import java.io.FileOutputStream
-
-object ExportUtils {
-    fun generateScheduleBitmap(monthTitle: String, daysInMonth: Int, staffList: List<StaffEntity>, shiftsMap: Map<Pair<Int, Int>, String>): Bitmap {
-        val nameColW = 360; val countColW = 90; val dayColW = 55; val headerH = 90; val rowH = 48
-        val width = nameColW + countColW + (daysInMonth * dayColW) + 40
-        val height = headerH + (staffList.size * rowH) + 60
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        canvas.drawColor(Color.WHITE)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        val borderPaint = Paint().apply { color = Color.parseColor("#B0BEC5"); style = Paint.Style.STROKE; strokeWidth = 2f }
-        paint.color = Color.parseColor("#0D7377")
-        canvas.drawRect(0f, 0f, width.toFloat(), 50f, paint)
-        paint.color = Color.WHITE; paint.textSize = 24f; paint.textAlign = Paint.Align.CENTER
-        canvas.drawText("STAGE | قسم الإسعاف - مشفى تلكلخ الوطني ($monthTitle)", width / 2f, 34f, paint)
-        val startX = width - 20f
-        paint.color = Color.parseColor("#E0F2F1")
-        canvas.drawRect(20f, 50f, startX, headerH.toFloat(), paint)
-        paint.color = Color.parseColor("#004D40"); paint.textSize = 18f; paint.textAlign = Paint.Align.RIGHT
-        canvas.drawText("اسم العنصر والتصنيف", startX - 15f, 76f, paint)
-        paint.textAlign = Paint.Align.CENTER
-        canvas.drawText("العدد", startX - nameColW - (countColW / 2f), 76f, paint)
-        for (d in 1..daysInMonth) {
-            val cellRight = startX - nameColW - countColW - ((d - 1) * dayColW)
-            canvas.drawRect(cellRight - dayColW, 50f, cellRight, headerH.toFloat(), borderPaint)
-            canvas.drawText(d.toString(), cellRight - (dayColW / 2f), 76f, paint)
-        }
-        staffList.forEachIndexed { idx, staff ->
-            val top = headerH + (idx * rowH).toFloat(); val bottom = top + rowH
-            paint.color = if (staff.category == "ثابت") Color.parseColor("#E3F2FD") else if (idx % 2 == 0) Color.WHITE else Color.parseColor("#F5F7F8")
-            canvas.drawRect(20f, top, startX, bottom, paint)
-            canvas.drawRect(startX - nameColW, top, startX, bottom, borderPaint)
-            paint.color = Color.BLACK; paint.textSize = 16f; paint.textAlign = Paint.Align.RIGHT
-            canvas.drawText("${idx + 1}. ${staff.name} [${staff.category}]", startX - 10f, top + 30f, paint)
-            var total24 = 0
-            for (d in 1..daysInMonth) {
-                val code = shiftsMap[Pair(staff.id, d)] ?: ""
+w("app/src/main/java/com/talkalakh/stage/Database.kt", """
+cGFja2FnZSBjb20udGFsa2FsYWtoLnN0YWdlCgppbXBvcnQgYW5kcm9pZC5jb250ZW50LkNvbnRl
+eHQKaW1wb3J0IGFuZHJvaWR4LnJvb20uKgppbXBvcnQga290bGlueC5jb3JvdXRpbmVzLmZsb3cu
+RmxvdwoKQEVudGl0eSh0YWJsZU5hbWUgPSAic3RhZmYiKQpkYXRhIGNsYXNzIFN0YWZmRW50aXR5
+KAogICAgQFByaW1hcnlLZXkoYXV0b0dlbmVyYXRlID0gdHJ1ZSkgdmFsIGlkOiBJbnQgPSAwLAog
+ICAgdmFsIG5hbWU6IFN0cmluZywKICAgIHZhbCBjYXRlZ29yeTogU3RyaW5nLAogICAgdmFsIGZp
+eGVkRGF5Tm90ZTogU3RyaW5nID0gIiIsCiAgICB2YWwgc29ydE9yZGVyOiBJbnQKKQoKQEVudGl0
+eSh0YWJsZU5hbWUgPSAic2hpZnRzIiwgcHJpbWFyeUtleXMgPSBbInN0YWZmSWQiLCAieWVhck1v
+bnRoIiwgImRheU9mTW9udGgiXSkKZGF0YSBjbGFzcyBTaGlmdEVudGl0eSgKICAgIHZhbCBzdGFm
+ZklkOiBJbnQsCiAgICB2YWwgeWVhck1vbnRoOiBTdHJpbmcsCiAgICB2YWwgZGF5T2ZNb250aDog
+SW50LAogICAgdmFsIHNoaWZ0Q29kZTogU3RyaW5nCikKCkBEYW8KaW50ZXJmYWNlIFN0YWdlRGFv
+IHsKICAgIEBRdWVyeSgiU0VMRUNUICogRlJPTSBzdGFmZiBPUkRFUiBCWSBzb3J0T3JkZXIgQVND
+IikKICAgIGZ1biBnZXRBbGxTdGFmZigpOiBGbG93PExpc3Q8U3RhZmZFbnRpdHk+PgoKICAgIEBR
+dWVyeSgiU0VMRUNUICogRlJPTSBzdGFmZiBPUkRFUiBCWSBzb3J0T3JkZXIgQVNDIikKICAgIHN1
+c3BlbmQgZnVuIGdldEFsbFN0YWZmU3luYygpOiBMaXN0PFN0YWZmRW50aXR5PgoKICAgIEBJbnNl
+cnQob25Db25mbGljdCA9IE9uQ29uZmxpY3RTdHJhdGVneS5SRVBMQUNFKQogICAgc3VzcGVuZCBm
+dW4gaW5zZXJ0U3RhZmYoc3RhZmY6IFN0YWZmRW50aXR5KTogTG9uZwoKICAgIEBVcGRhdGUKICAg
+IHN1c3BlbmQgZnVuIHVwZGF0ZVN0YWZmKHN0YWZmOiBTdGFmZkVudGl0eSkKCiAgICBARGVsZXRl
+CiAgICBzdXNwZW5kIGZ1biBkZWxldGVTdGFmZihzdGFmZjogU3RhZmZFbnRpdHkpCgogICAgQFF1
+ZXJ5KCJTRUxFQ1QgKiBGUk9NIHNoaWZ0cyBXSEVSRSB5ZWFyTW9udGggPSA6eW0iKQogICAgZnVu
+IGdldFNoaWZ0c0Zvck1vbnRoKHltOiBTdHJpbmcpOiBGbG93PExpc3Q8U2hpZnRFbnRpdHk+PgoK
+ICAgIEBRdWVyeSgiU0VMRUNUICogRlJPTSBzaGlmdHMiKQogICAgc3VzcGVuZCBmdW4gZ2V0QWxs
+U2hpZnRzU3luYygpOiBMaXN0PFNoaWZ0RW50aXR5PgoKICAgIEBJbnNlcnQob25Db25mbGljdCA9
+IE9uQ29uZmxpY3RTdHJhdGVneS5SRVBMQUNFKQogICAgc3VzcGVuZCBmdW4gdXBzZXJ0U2hpZnQo
+c2hpZnQ6IFNoaWZ0RW50aXR5KQoKICAgIEBRdWVyeSgiREVMRVRFIEZST00gc2hpZnRzIFdIRVJF
+IHN0YWZmSWQgPSA6c3RhZmZJZCBBTkQgeWVhck1vbnRoID0gOnltIEFORCBkYXlPZk1vbnRoID0g
+OmRheSIpCiAgICBzdXNwZW5kIGZ1biBkZWxldGVTaGlmdChzdGFmZklkOiBJbnQsIHltOiBTdHJp
+bmcsIGRheTogSW50KQoKICAgIEBRdWVyeSgiREVMRVRFIEZST00gc3RhZmYiKQogICAgc3VzcGVu
+ZCBmdW4gY2xlYXJTdGFmZigpCgogICAgQFF1ZXJ5KCJERUxFVEUgRlJPTSBzaGlmdHMiKQogICAg
+c3VzcGVuZCBmdW4gY2xlYXJTaGlmdHMoKQp9CgpARGF0YWJhc2UoZW50aXRpZXMgPSBbU3RhZmZF
+bnRpdHk6OmNsYXNzLCBTaGlmdEVudGl0eTo6Y2xhc3NdLCB2ZXJzaW9uID0gMSwgZXhwb3J0U2No
+ZW1hID0gZmFsc2UpCmFic3RyYWN0IGNsYXNzIFN0YWdlRGF0YWJhc2UgOiBSb29kRGF0YWJhc2Uo
+KSB7CiAgICBhYnN0cmFjdCBmdW4gZGFvKCk6IFN0YWdlRGFvCiAgICBjb21wYW5pb24gb2JqZWN0
+IHsKICAgICAgICBoVm9sYXRpbGUgcHJpdmF0ZSB2YXIgSU5TVEFOQ0U6IFN0YWdlRGF0YWJhc2U/
+ID0gbnVsbAogICAgICAgIGZ1biBnZXREYXRhYmFzZShjb250ZXh0OiBDb250ZXh0KTogU3RhZ2VE
+YXRhYmFzZSB7CiAgICAgICAgICAgIHJldHVybiBJTlNUQU5DRSA/OiBzeW5jaHJvbml6ZWQodGhp
+cykgewogICAgICAgICAgICAgICAgdmFsIGluc3RhbmNlID0gUm9vbS5kYXRhYmFzZUJ1aWxkZXIo
+Y29udGV4dC5hcHBsaWNhdGlvbkNvbnRleHQsIFN0YWdlRGF0YWJhc2U6OmNsYXNzLmphdmEsICJz
+dGFnZV9lbWVyZ2VuY3lfcGVybWFuZW50LmRiIikuYnVpbGQoKQogICAgICAgICAgICAgICAgSU5T
+VEFOQ0UgPSBpbnN0YW5jZQogICAgICAgICAgICAgICAgaW5zdGFuY2UKICAgICAgICAgICAgfQog
+ICAgICAgIH0KICAgIH0KfQoKb2JqZWN0IEluaXRpYWxEYXRhU2VlZGVyIHsKICAgIGRhdGEgY2xh
+c3MgU2VlZFN0YWZmKHZhbCBuYW1lOiBTdHJpbmcsIHZhbCBjYXQ6IFN0cmluZywgdmFsIG5vdGU6
+IFN0cmluZywgdmFsIGRlY0RheXM6IExpc3Q8SW50PiwgdmFsIGNvZGU6IFN0cmluZyA9ICIyNCIp
+CiAgICB2YWwgaW5pdGlhbExpc3QgPSBsaXN0T2YoCiAgICAgICAgU2VlZFN0YWZmKCLYp9iz2KfZ
+hdiPINi52KjYryDYp9mE2LnYstmK2LIg2KfZhNit2LXYsdmKIiwgItir2KfYqNiqIiwgIti12KjY
+p9it2Yog2KzZhdi52Kkt2LPYqNiqIiwgbGlzdE9mKDEsMiwzLDYsNyw4LDksMTAsMTMsMTQsMTUs
+MTYsMTcsMjAsMjEsMjIsMjMsMjQsMjcsMjgsMjksMzAsMzEpLCAi2LUiKSwKICAgICAgICBTZWVk
+U3RhZmYoItil2YTZitin2YQg2LPYp9im2LEg2KfZhNi52YTZiiIsICLYq9in2KjYqiIsICLYtdio
+2KfYrdmKINij2K3Yry3Yp9ir2YbZitmGIiwgbGlzdE9mKDEsMiwzLDQsNSw4LDksMTAsMTEsMTIs
+MTUsMTYsMTcsMTgsMTksMjIsMjMsMjQsMjUsMjYsMjksMzAsMzEpLCAi2LUiKSwKICAgICAgICBT
+ZWVkU3RhZmYoItin2YrYqSDYudmC2YQg2K3Ys9mGIC8g2LnZhtin2YrYqSIsICLYsdmC2YIiLCAi
+2KfZhNij2K3YryArINin2YTYo9ix2KjYudin2KEgOSsxNisyMyIsIGxpc3RPZig2LDEzLDIwLDI3
+LDksMTYsMjMpKSwKICAgICAgICBTZWVkU3RhZmYoItin2LPZitmEINiy2YfZitixINix2KfYtNiv
+IiwgItmB2LHZgiIsICLYp9mE2KPYrdivICsg2KfZhNij2LHYqNi52KfYoSAxNisyMyszMCIsIGxp
+c3RPZig2LDEzLDIwLDI3LDE2LDIzLDMwKSksCiAgICAgICAgU2VlZFN0YWZmKCLZhdmK2LHYpyDY
+sdin2YXYsiDYs9mE2YrZhSIsICLYsdmC2YIiLCAi2KfZhNij2K3YryArINin2YTYo9ix2KjYudin
+2KEgMTYrMjMrMzAiLCBsaXN0T2YoNiwxMywyMCwyNywxNiwyMywzMCkpLAogICAgICAgIFNlZWRT
+dGFmZigi2YrZhdin2YXYqSDZhdit2YXZiNivINi02LHZitiq2K0iLCAi2YHYsdmCIiwgItin2YTY
+o9it2K8gKyDYp9mE2KzZhdi52KkgxMSsxOCsyNSIsIGxpc3RPZig2LDEzLDIwLDI3LDExLDE4LDI1
+KSksCiAgICAgICAgU2VlZFN0YWZmKCLYrdiz2YYg2LPYudmK2K8g2LHYp9i02K8iLCAi2YHYsdmC
+IiwgItin2YTYo9it2K8gKyDYp9mE2KPYsdi52KjYp9ihIDE2KzIzKzMwIiwgbGlzdE9mKDYsMTMs
+MjAsMjcsMTYsMjMsMzApKSwKICAgICAgICBTZWVkU3RhZmYoItin2K3ZhdivINix2KfZhdiyINiz
+2YTZitmFIiwgItmB2LHZgiIsICLYp9mE2KPYrdivICsg2KfZhNij2LHYqNi52KfYoSAxNisyMysz
+MCIsIGxpc3RPZig2LDEzLDIwLDI3LDE2LDIzLDMwKSksCiAgICAgICAgU2VlZFN0YWZmKCLZhdit
+2YXYryDZhNin2YXYuSDYtdmC2LEiLCAi2YHYsdmCIiwgItin2YTYo9it2K8gKyDYp9mE2KPYsdi5
+2KjYp9ihIDE2KzIzKzMwIiwgbGlzdE9mKDYsMTMsMjAsMjcsMTYsMjMsMzApKSwKICAgICAgICBT
+ZWVkU3RhZmYoItmF2KfZitinINis2YjZh9ixINi02K3Yp9iv2KkiLCAi2YHYsdmCIiwgItin2YTY
+q9mG2YrZhiArINin2YTYs9io2KogMTIrMTkrMjYiLCBsaXN0T2YoNywxNCwyMSwyOCwxMiwxOSwy
+NikpLAogICAgICAgIFNlZWRTdGFmZigi2YrYp9ix2Kcg2YXZiNiz2Ykg2KjZhNin2YQgLyDYudmG
+2KfZitipIiwgItmB2LHZgiIsICLYp9mE2KvZitmG2YrZhiArINin2YTYrtmF2YrYsyAzKzE3KzMx
+IiwgbGlzdE9mKDcsMTQsMjEsMjgsMywxNywzMSkpLAogICAgICAgIFNlZWRTdGFmZigi2LHZitmF
+INmF2YjYs9mJINit2LPZitmGIiwgItmB2LHZgiIsICLYp9mE2KvZitmG2YrZhiArINin2YTYrtmF
+2YrYsyAzKzE3KzMxIiwgbGlzdE9mKDcsMTQsMjEsMjgsMywxNywzMSkpLAogICAgICAgIFNlZWRT
+dGFmZigi2YXYp9mK2Kcg2KrZiNmB2YrZgiDZgtiq2YjZiiIsICLYsdmC2YIiLCAi2KfZhNin2KvZ
+itmG2YrZhiArINin2YTYrtmF2YrYsyAxNysyNCszMSIsIGxpc3RPZig3LDE0LDIxLDI4LDE3LDI0
+LDMxKSksCiAgICAgICAgU2VlZFN0YWZmKCLZhti62YUg2LHZitin2LYg2K/YsdmI2YrYtCIsICLY
+sdmC2YIiLCAi2KfZhNin2KvZitmG2YrZhiArINin2YTYrtmF2YrYsyAzKzE3KzMxIiwgbGlzdE9m
+KDcsMTQsMjEsMjgsMywxNywzMSkpLAogICAgICAgIFNlZWRTdGFmZigi2YXYrdmF2K8g2YrZiNiz
+2YEg2KjYr9ixIiwgItmB2LHZgiIsICLYp9mE2KvZitmG2YrZhiArINin2YTYrNmF2LnYqSAxMSsx
+OCsyNSIsIGxpc3RPZig3LDE0LDIxLDI4LDExLDE4LDI1KSksCiAgICAgICAgU2VlZFN0YWZmKCLY
+sdin2LrYqCDYrNmI2LLZitmBINi52KjZiNivIiwgItmB2LHZgiIsICLYp9mE2KvZitmG2YrZhiAr
+INin2YTYrtmF2YrYsyAzKzEwKzE3IiwgbGlzdE9mKDcsMTQsMjEsMjgsMywxMCwxNykpLAogICAg
+ICAgIFNlZWRTdGFmZigi2KfYrdmF2K8g2YrZiNiz2YEg2LPYp9mE2YUiLCAi2YHYsdmCIiwgItin
+2YTYq9mG2YrZhiArINin2YTYrtmF2YrYsyAxMCsxNysyNCIsIGxpc3RPZig3LDE0LDIxLDI4LDEw
+LDE3LDI0KSksCiAgICAgICAgU2VlZFN0YWZmKCLZhdiv2YrYrdipINi12KfZhNitINin2YTZitmI
+2LPZgSAvINi52YbYp9mK2KkiLCAi2YHYsdmCIiwgItin2YTYq9mE2KfYq9in2KEgKyDYp9mE2LPY
+qNiqIDEyKzE5KzI2IiwgbGlzdE9mKDEsOCwyMiwyOSwxMiwxOSwyNikpLAogICAgICAgIFNlZWRT
+dGFmZigi2LHZh9in2YUg2YXYrdmF2YjYryDYrdmG2KzZiNixIiwgItmB2LHZgiIsICLYp9mE2KvZ
+hNin2KvYp9ihICsg2KfZhNij2K3YryAyMCsyNyIsIGxpc3RPZigxLDgsMTUsMjIsMjksMjAsMjcp
+KSwKICAgICAgICBTZWVkU3RhZmYoIti52YTYpyDZhdit2YXZiNivINi52KjYp9izIiwgItmB2LHZ
+giIsICLYp9mE2KvZhNin2KvYp9ihICsg2KfZhNij2K3YryA2KzEzIiwgbGlzdE9mKDEsOCwxNSwy
+MiwyOSw2LDEzKSksCiAgICAgICAgU2VlZFN0YWZmKCLYr9mK2YXYqSDYudmE2Yog2KfZhNiy2LrY
+qNmKIiwgItmB2LHZgiIsICLYp9mE2KvZhNin2KvYp9ihICsg2KfZhNij2K3YryAyMCsyNyIsIGxp
+c3RPZigxLDgsMTUsMjIsMjksMjAsMjcpKSwKICAgICAgICBTZWVkU3RhZmYoItio2LPYp9mFINi5
+2KjYr9mIINmF2YjYs9mJIiwgItmB2LHZgiIsICLYp9mE2KvZhNin2KvYp9ihICsg2KfZhNiz2KjY
+qiAxMisxOSIsIGxpc3RPZigxLDgsMTUsMjIsMjksMTIsMTkpKSwKICAgICAgICBTZWVkU3RhZmYo
+Itiv2KfZhtmK2KfZhCDZhdit2YXYryDZitiy2KjZgyIsICLYsdmC2YIiLCAi2KfZhNir2YTYp9ir
+2KfYoSArINin2YTYs9io2KogNSsxOSIsIGxpc3RPZigxLDgsMTUsMjIsMjksNSwxOSkpLAogICAg
+ICAgIFNlZWRTdGFmZigi2KfZitin2K8g2KfYrdmF2K8g2KjYr9mI2LEiLCAi2YHYsdmCIiwgItin
+2YTYq9mE2KfYq9in2KEgKyDYp9mE2KzZhdi52KkgNCsxOCIsIGxpc3RPZigxLDgsMTUsMjIsMjks
+NCwxOCkpLAogICAgICAgIFNlZWRTdGFmZigi2YfYqNipINmF2K3ZhdivINix2KfYqNi52KkgLyDY
+udmG2KfZitipIiwgItmB2LHZgiIsICLYp9mE2KPYsdi52KjYp9ihICsg2KfZhNiz2KjYqiAxMisy
+NiIsIGxpc3RPZigyLDksMTYsMjMsMzAsMTIsMjYpKSwKICAgICAgICBTZWVkU3RhZmYoItmH2KfZ
+htmKINin2K3ZhdivINin2YTYudmE2YoiLCAi2YHYsdmCIiwgItin2YTYo9ix2KjYudin2KEgKyDY
+p9mE2KPYrdivIDYrMjAiLCBsaXN0T2YoMiw5LDE2LDIzLDMwLDYsMjApKSwKICAgICAgICBTZWVk
+U3RhZmYoIti52YTZiiDZhdit2YXYryDYrtin2YTZiNi12YoiLCAi2YHYsdmCIiwgItin2YTYo9ix
+2KjYudin2KEgKyDYp9mE2KPYrdivIDEzKzI3IiwgbGlzdE9mKDIsOSwxNiwyMywzMCwxMywyNykp
+LAogICAgICAgIFNlZWRTdGFmZigi2LLZitmG2Kgg2LXYr9mI2K0g2YrZiNiz2YEiLCAi2YHYsdmC
+IiwgItin2YTYrtmF2YrYsyArINin2YTYs9io2KogNSsxOSIsIGxpc3RPZigzLDEwLDE3LDI0LDMx
+LDUsMTkpKSwKICAgICAgICBTZWVkU3RhZmYoItmH2YbYp9iv2Yog2LPZhNmK2YXYp9mGINiz2YTZ
+itmF2KfZhiIsICLYsdmC2YIiLCAi2KfZhNiu2YXZitizICsg2KfZhNin2KvZitmG2YrZhiA3KzIx
+IiwgbGlzdE9mKDMsMTAsMTcsMjQsMzEsNywyMSkpLAogICAgICAgIFNlZWRTdGFmZigi2LHYutin
+2K8g2K7YttixINi62KfZhtmFIC8g2LnZhtin2YrYqSIsICLYsdmC2YIiLCAi2KfZhNiu2YXZitiz
+ICsg2KfZhNij2K3YryA2KzI3IiwgbGlzdE9mKDMsMTAsMTcsMjQsMzEsNiwyNykpLAogICAgICAg
+IFNlZWRTdGFmZigi2KfYs9ix2KfYoSDZitmI2LPZgSDZhdin2LbZiiIsICLYsdmC2YIiLCAi2KfZ
+hNiu2YXZitizICsg2KfZhNin2KvZitmG2YrZhiAxNCsyOCIsIGxpc3RPZigzLDEwLDE3LDI0LDMx
+LDE0LDI4KSksCiAgICAgICAgU2VlZFN0YWZmKCLZhdix2KfZhSDYp9it2YXYryDZgdmA2LHYrdip
+IiwgItmB2LHZgiIsICLYp9mE2K7ZhdmK2LMgKyDYp9mE2KfYq9mG2YrZhiAxNCsyMSIsIGxpc3RP
+ZigzLDEwLDE3LDI0LDMxLDE0LDIxKSksCiAgICAgICAgU2VlZFN0YWZmKCLYudmE2Yog2YXYrdmF
+2K8g2KfZhNmF2K3ZhdivIiwgItmB2LHZgiIsICLYp9mE2K7ZhdmK2LMgKyDYp9mE2KfYq9mG2YrZ
+hiA3KzIxIiwgbGlzdE9mKDMsMTAsMTcsMjQsMzEsNywyMSkpLAogICAgICAgIFNlZWRTdGFmZigi
+2KfYrdmF2K8g2KjZh9is2Kog2LPZhNmK2YUiLCAi2YHYsdmCIiwgItin2YTYrtmF2YrYsyArINin
+2YTYq9mG2YrZhiAxNCsyOCIsIGxpc3RPZigzLDEwLDE3LDI0LDMxLDE0LDI4KSksCiAgICAgICAg
+U2VlZFN0YWZmKCLYp9io2LHYp9mH2YrZhSDZhdit2YXYryDYrtmG2LEiLCAi2YHYsdmCIiwgItin
+2YTYrtmF2YrYsyArINin2YTYo9it2K8gMTMrMjArMjciLCBsaXN0T2YoMywxMCwxNywyNCwzMSwx
+MywyMCwyNykpLAogICAgICAgIFNlZWRTdGFmZigi2YfYqNipINin2YTZhNmHINin2LPZhdin2LnZ
+itmkINi02K3Yp9iv2KkgLyDYudmG2KfZitipIiwgItmB2LHZgiIsICLYp9mE2KzZhdi52KkgKyDY
