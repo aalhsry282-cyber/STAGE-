@@ -81,6 +81,7 @@ fun StageMainScreen(dao: StageDao) {
     val daysInMonth = remember(currentYear, currentMonth) { Calendar.getInstance().apply { set(currentYear, currentMonth - 1, 1) }.getActualMaximum(Calendar.DAY_OF_MONTH) }
     val filteredStaff = remember(staffList, searchQuery) { if (searchQuery.isBlank()) staffList else staffList.filter { it.name.contains(searchQuery, ignoreCase = true) || it.fixedDayNote.contains(searchQuery) } }
     val horizontalScrollState = rememberScrollState()
+
     Scaffold(
         topBar = {
             Column(modifier = Modifier.background(Color(0xFF0D7377)).padding(12.dp)) {
@@ -180,6 +181,12 @@ fun StageMainScreen(dao: StageDao) {
                                 }
                             }
                         }
+                    }
+                }
+            }
+        }
+    }
+
     editingCell?.let { (staff, day) ->
         var customCode by remember { mutableStateOf(shiftsMap[Pair(staff.id, day)] ?: "") }
         AlertDialog(
