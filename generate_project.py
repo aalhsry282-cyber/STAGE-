@@ -46,7 +46,7 @@ plugins {
 }
 
 android {
-    namespace 'com.talkalakh.stage'
+    namespace 'com.talkalakh.stage.v2'
     compileSdk 34
 
     defaultConfig {
