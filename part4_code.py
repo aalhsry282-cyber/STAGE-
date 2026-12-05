@@ -45,17 +45,27 @@ c2 = '''
 fun StageMainScreen(dao: StageDao) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var refreshTrigger by remember { mutableIntStateOf(0) }
-    LaunchedEffect(refreshTrigger) {
-        if (dao.getAllStaffSync().isEmpty()) {
-            InitialDataSeeder.initialList.forEachIndexed { idx, item ->
-                val id = dao.insertStaff(StaffEntity(name = item.name, category = item.cat, fixedDayNote = item.note, sortOrder = idx + 1)).toInt()
-                item.decDays.forEach { day -> dao.upsertShift(ShiftEntity(id, "2026-12", day, item.code)) }
+        LaunchedEffect(Unit) {
+        if (dao.getAllStaffSync().isEmpty()) { InitialDataSeeder.seedIfEmpty(dao) }
+        val currentStaff = dao.getAllStaffSync()
+        if (dao.getAllShiftsSync().isEmpty() && currentStaff.size >= InitialDataSeeder.initialList.size) {
+            currentStaff.forEachIndexed { idx, staff ->
+                InitialDataSeeder.initialList[idx].decDays.forEach { day ->
+                    dao.upsertShift(ShiftEntity(staff.id, "2026-12", day, InitialDataSeeder.initialList[idx].code))
+                }
             }
         }
     }
-    var currentYear by remember { mutableIntStateOf(2026) }
+
+        var currentYear by remember { mutableIntStateOf(2026) }
     var currentMonth by remember { mutableIntStateOf(12) }
+
+            
+            
+        
+    
+    
+    
     var selectedDay by remember { mutableIntStateOf(5) }
     var selectedTab by remember { mutableIntStateOf(0) }
     val yearMonthKey = String.format("%04d-%02d", currentYear, currentMonth)
